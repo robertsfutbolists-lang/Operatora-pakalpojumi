@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kadri no debesīm - Profesionāla dronu foto un video</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sky-blue: #0A7AFF;
+            --deep-blue: #001E3C;
+            --cloud-white: #F8FAFC;
+            --sunset-orange: #FF6B35;
+            --horizon-purple: #6366F1;
+            --text-dark: #1E293B;
+            --text-light: #64748B;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #0F2027 0%, #203A43 50%, #2C5364 100%);
+            overflow-x: hidden;
+        }
+
+        /* Animated background clouds */
+        .clouds {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.08;
+            z-index: 0;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 100px;
+            animation: float 60s infinite ease-in-out;
+        }
+
+        .cloud:nth-child(1) {
+            width: 200px;
+            height: 60px;
+            top: 20%;
+            left: -200px;
+            animation-delay: 0s;
+            animation-duration: 45s;
+        }
+
+        .cloud:nth-child(2) {
+            width: 150px;
+            height: 50px;
+            top: 50%;
+            left: -150px;
+            animation-delay: 15s;
+            animation-duration: 55s;
+        }
+
+        .cloud:nth-child(3) {
+            width: 180px;
+            height: 55px;
+            top: 70%;
+            left: -180px;
+            animation-delay: 30s;
+            animation-duration: 50s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateX(0) translateY(0);
+            }
+            50% {
+                transform: translateX(calc(100vw + 200px)) translateY(-30px);
+            }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        header {
+            padding: 60px 0 40px;
+            text-align: center;
+            animation: fadeInDown 1s ease-out;
+            position: relative;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4.5rem;
+            letter-spacing: 4px;
+            background: linear-gradient(135deg, #ffffff 0%, #a8daff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 0 40px rgba(255,255,255,0.3);
+            line-height: 1;
+        }
+
+        .tagline {
+            color: var(--cloud-white);
+            font-size: 1.25rem;
+            font-weight: 300;
+            opacity: 0.9;
+        }
+
+        /* Cart Button */
+        .cart-button {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, var(--sunset-orange) 0%, #FF8C42 100%);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .cart-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.6);
+        }
+
+        .cart-count {
+            background: white;
+            color: var(--sunset-orange);
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 10px;
+            font-weight: 700;
+        }
+
+        /* Cart Modal */
+        .cart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .cart-modal.active {
+            display: flex;
+        }
+
+        .cart-content {
+            background: linear-gradient(135deg, #1a2a3a 0%, #2d4454 100%);
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .cart-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+        }
+
+        .cart-close:hover {
+            opacity: 1;
+        }
+
+        .cart-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        .cart-items {
+            margin-bottom: 30px;
+        }
+
+        .cart-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-price {
+            color: var(--sunset-orange);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .cart-item-remove {
+            background: rgba(255, 107, 53, 0.2);
+            border: 1px solid var(--sunset-orange);
+            color: var(--sunset-orange);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .cart-item-remove:hover {
+            background: var(--sunset-orange);
+            color: white;
+        }
+
+        .cart-total {
+            border-top: 2px solid rgba(255,255,255,0.2);
+            padding-top: 20px;
+            margin-bottom: 30px;
+        }
+
+        .cart-total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: var(--cloud-white);
+            font-size: 1.1rem;
+        }
+
+        .cart-total-final {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            margin-top: 15px;
+        }
+
+        .cart-total-final .price {
+            color: var(--sunset-orange);
+        }
+
+        .payment-info {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .payment-info h4 {
+            color: white;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .payment-info p {
+            color: var(--cloud-white);
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .bank-account {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            color: white;
+            text-align: center;
+            margin: 15px 0;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .bank-account:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--cloud-white);
+            opacity: 0.7;
+        }
+
+        .empty-cart-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(10, 122, 255, 0.1) 100%);
+            border-radius: 30px;
+            padding: 60px 40px;
+            margin: 40px 0;
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            animation: fadeIn 1.2s ease-out 0.3s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h2 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .hero-text {
+            color: var(--cloud-white);
+            font-size: 1.15rem;
+            line-height: 1.8;
+            opacity: 0.95;
+        }
+
+        /* Services Grid */
+        .services {
+            margin: 80px 0;
+            animation: fadeIn 1.4s ease-out 0.5s both;
+        }
+
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3rem;
+            color: white;
+            text-align: center;
+            margin-bottom: 50px;
+            letter-spacing: 3px;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .service-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px 30px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--sky-blue) 0%, var(--horizon-purple) 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            z-index: -1;
+        }
+
+        .service-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(255,255,255,0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .service-card:hover::before {
+            opacity: 0.15;
+        }
+
+        .service-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .service-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: white;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .service-description {
+            color: var(--cloud-white);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            opacity: 0.85;
+        }
+
+        .service-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--sunset-orange);
+            display: block;
+            margin-top: auto;
+            margin-bottom: 20px;
+        }
+
+        .add-to-cart-btn {
+            background: linear-gradient(135deg, var(--sunset-orange) 0%, #FF8C42 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .add-to-cart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 53, 0.5);
+        }
+
+        .add-to-cart-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Info Section */
+        .info-section {
+            background: rgba(255, 107, 53, 0.1);
+            border: 1px solid rgba(255, 107, 53, 0.2);
+            border-radius: 30px;
+            padding: 50px 40px;
+            margin: 60px 0;
+            animation: fadeIn 1.6s ease-out 0.7s both;
+        }
+
+        .info-section h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            color: white;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        .info-list {
+            list-style: none;
+        }
+
+        .info-list li {
+            color: var(--cloud-white);
+            font-size: 1.05rem;
+            line-height: 1.9;
+            padding-left: 30px;
+            position: relative;
+            margin-bottom: 15px;
+            opacity: 0.95;
+        }
+
+        .info-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--sunset-orange);
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            text-align: center;
+            padding: 80px 40px;
+            animation: fadeIn 1.8s ease-out 0.9s both;
+        }
+
+        .cta-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 3.5rem;
+            color: white;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+            line-height: 1.2;
+        }
+
+        .cta-subtitle {
+            color: var(--cloud-white);
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--sunset-orange) 0%, #FF8C42 100%);
+            color: white;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            letter-spacing: 2px;
+            padding: 20px 60px;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.5);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--cloud-white);
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 3rem;
+            }
+
+            .hero {
+                padding: 40px 25px;
+            }
+
+            .hero h2 {
+                font-size: 2rem;
+            }
+
+            .section-title {
+                font-size: 2.2rem;
+            }
+
+            .cta-title {
+                font-size: 2.5rem;
+            }
+
+            .service-card {
+                padding: 30px 20px;
+            }
+
+            .cart-button {
+                top: 15px;
+                right: 15px;
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+
+            .cart-content {
+                padding: 30px 20px;
+            }
+        }
+
+        /* Scroll animations */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-on-scroll {
+            animation: slideUp 0.8s ease-out both;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 3000;
+            animation: slideInRight 0.3s ease, slideOutRight 0.3s ease 2.7s;
+            font-weight: 600;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="clouds">
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+        <div class="cloud"></div>
+    </div>
+
+    <!-- Cart Button -->
+    <button class="cart-button" onclick="toggleCart()">
+        🛒 Grozs <span class="cart-count" id="cartCount">0</span>
+    </button>
+
+    <!-- Cart Modal -->
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-content">
+            <button class="cart-close" onclick="toggleCart()">×</button>
+            <h2 class="cart-title">Tavs grozs</h2>
+            <div class="cart-items" id="cartItems"></div>
+            <div class="cart-total" id="cartTotal" style="display: none;">
+                <div class="cart-total-row">
+                    <span>Kopā:</span>
+                    <span id="totalMin">0</span>
+                </div>
+                <div class="cart-total-row cart-total-final">
+                    <span>Maksimālā summa:</span>
+                    <span class="price" id="totalMax">0 €</span>
+                </div>
+            </div>
+            <div class="payment-info" id="paymentInfo" style="display: none;">
+                <h4>💳 Maksājuma informācija</h4>
+                <p>Lūdzu, veic pārskaitījumu uz šo bankas kontu:</p>
+                <div class="bank-account" onclick="copyBankAccount()" title="Noklikšķini, lai kopētu">
+                    LV31HABA0550158836458
+                </div>
+                <p style="font-size: 0.9rem; opacity: 0.8;">Maksājuma mērķī norādi izvēlētos pakalpojumus. Pēc maksājuma saņemšanas ar tevi sazināsies mūsu speciālists detaļu precizēšanai.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1 class="logo">Kadri no debesīm</h1>
+            <p class="tagline">Profesionāla dronu foto un video pakalpojumi</p>
+        </header>
+
+        <section class="hero">
+            <h2>Tavs skatījums no augšas</h2>
+            <p class="hero-text">
+                Vai vēlies izveidot reklāmu, nofilmēt kāzas vai vienkārši uzņemt dažas bildes privātīpašuma sludinājumam vai kam citam? Tad šis piedāvājums ir tieši priekš tevis. Mēs piedāvājam profesionālus dronu foto un video pakalpojumus ar reģistrētu aprīkojumu un pilotu.
+            </p>
+        </section>
+
+        <section class="services">
+            <h2 class="section-title">Mūsu pakalpojumi</h2>
+            <div class="services-grid">
+                <div class="service-card">
+                    <span class="service-icon">📸</span>
+                    <h3 class="service-title">Foto uzņēmumi</h3>
+                    <p class="service-description">Augstas kvalitātes foto līdz 48 MP izšķirtspējā. Ideāli īpašumu sludinājumiem, reklāmām vai personīgai lietošanai.</p>
+                    <span class="service-price">20-40 €</span>
+                    <button class="add-to-cart-btn" onclick="addToCart('Foto uzņēmumi', 20, 40)">
+                        + Pievienot grozam
+                    </button>
+                </div>
+
+                <div class="service-card">
+                    <span class="service-icon">🎬</span>
+                    <h3 class="service-title">Nemontēts video</h3>
+                    <p class="service-description">Kvalitatīvs 4K video ar 60fps, gatavs izmantošanai bez papildu apstrādes.</p>
+                    <span class="service-price">30-50 €</span>
+                    <button class="add-to-cart-btn" onclick="addToCart('Nemontēts video', 30, 50)">
+                        + Pievienot grozam
+                    </button>
+                </div>
+
+                <div class="service-card">
+                    <span class="service-icon">🎥</span>
+                    <h3 class="service-title">Montēts/Kinemātisks video</h3>
+                    <p class="service-description">Profesionāli montēts video ar pārejām, mūziku un efektiem. Ideāls prezentācijām un sociālajiem tīkliem.</p>
+                    <span class="service-price">50-70 €</span>
+                    <button class="add-to-cart-btn" onclick="addToCart('Montēts/Kinemātisks video', 50, 70)">
+                        + Pievienot grozam
+                    </button>
+                </div>
+
+                <div class="service-card">
+                    <span class="service-icon">📢</span>
+                    <h3 class="service-title">Reklāmas video</h3>
+                    <p class="service-description">Pilnvērtīgs reklāmas video ar iekļautu firmu un produktu prezentāciju. Veidots pēc tavām vēlmēm.</p>
+                    <span class="service-price">60-80 €</span>
+                    <button class="add-to-cart-btn" onclick="addToCart('Reklāmas video', 60, 80)">
+                        + Pievienot grozam
+                    </button>
+                </div>
+
+                <div class="service-card">
+                    <span class="service-icon">🎉</span>
+                    <h3 class="service-title">Pasākumu filmēšana</h3>
+                    <p class="service-description">Pilns pasākuma video pakalpojums - filmēšana un montāža. Kāzas, svinības, sporta notikumi.</p>
+                    <span class="service-price">90-120 €</span>
+                    <button class="add-to-cart-btn" onclick="addToCart('Pasākumu filmēšana', 90, 120)">
+                        + Pievienot grozam
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="info-section">
+            <h3>Svarīga informācija</h3>
+            <ul class="info-list">
+                <li>Visas darbības ar bezpilota lidaparātu tiek veiktas atbilstoši likumam</li>
+                <li>Drona pilots un pats drons ir reģistrēti</li>
+                <li>Maksimālais augstuma slieksnis ir 120 m (likumiski noteikts)</li>
+                <li>Drons nevar lidot cauri šaurām vietām un iekšā ēkās</li>
+                <li>Drons rada zināmu troksni, kas nepārsniedz 80 dB</li>
+                <li>Video kvalitāte: līdz 4K ar 60fps</li>
+                <li>Foto kvalitāte: līdz 48 megapikseļi</li>
+            </ul>
+        </section>
+
+        <section class="cta-section">
+            <h2 class="cta-title">Gatavs redzēt pasauli no jauna perspektīvas?</h2>
+            <p class="cta-subtitle">Sazinies ar mums un apspriežam tavus vēlamos pakalpojumus</p>
+            <div style="margin-bottom: 30px;">
+                <a href="mailto:rklimcuks@edu.riga.lv" class="cta-button" style="margin: 10px;">📧 E-pasts</a>
+                <a href="tel:+37128966907" class="cta-button" style="margin: 10px;">📞 Zvanīt</a>
+            </div>
+            <div style="color: var(--cloud-white); font-size: 1.1rem; opacity: 0.9;">
+                <p style="margin: 10px 0;">✉️ rklimcuks@edu.riga.lv</p>
+                <p style="margin: 10px 0;">📱 +371 28966907</p>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 Kadri no debesīm. Visi dronu pakalpojumi atbilst Latvijas likumdošanai.</p>
+        </footer>
+    </div>
+
+    <script>
+        let cart = [];
+
+        // Add item to cart
+        function addToCart(name, minPrice, maxPrice) {
+            cart.push({ name, minPrice, maxPrice });
+            updateCart();
+            showToast('✓ Pievienots grozam!');
+        }
+
+        // Remove item from cart
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+        // Update cart display
+        function updateCart() {
+            const cartCount = document.getElementById('cartCount');
+            const cartItems = document.getElementById('cartItems');
+            const cartTotal = document.getElementById('cartTotal');
+            const paymentInfo = document.getElementById('paymentInfo');
+            
+            cartCount.textContent = cart.length;
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="empty-cart">
+                        <div class="empty-cart-icon">🛒</div>
+                        <p>Tavs grozs ir tukšs</p>
+                    </div>
+                `;
+                cartTotal.style.display = 'none';
+                paymentInfo.style.display = 'none';
+                return;
+            }
+
+            let html = '';
+            let totalMin = 0;
+            let totalMax = 0;
+
+            cart.forEach((item, index) => {
+                html += `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">${item.minPrice}-${item.maxPrice} €</div>
+                        </div>
+                        <button class="cart-item-remove" onclick="removeFromCart(${index})">
+                            Noņemt
+                        </button>
+                    </div>
+                `;
+                totalMin += item.minPrice;
+                totalMax += item.maxPrice;
+            });
+
+            cartItems.innerHTML = html;
+            document.getElementById('totalMin').textContent = `${totalMin} €`;
+            document.getElementById('totalMax').textContent = `${totalMax} €`;
+            cartTotal.style.display = 'block';
+            paymentInfo.style.display = 'block';
+        }
+
+        // Toggle cart modal
+        function toggleCart() {
+            const modal = document.getElementById('cartModal');
+            modal.classList.toggle('active');
+        }
+
+        // Copy bank account to clipboard
+        function copyBankAccount() {
+            const bankAccount = 'LV31HABA0550158836458';
+            navigator.clipboard.writeText(bankAccount).then(() => {
+                showToast('✓ Konta numurs nokopēts!');
+            }).catch(() => {
+                showToast('❌ Neizdevās nokopēt');
+            });
+        }
+
+        // Show toast notification
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Close cart when clicking outside
+        document.getElementById('cartModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                toggleCart();
+            }
+        });
+
+        // Simple scroll animation trigger
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('animate-on-scroll');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.service-card').forEach(card => {
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
